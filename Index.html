@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <!-- <link ...> does not work with Google script 
+         this is the Google recommended way -->
+    <?!= include('Style'); ?>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header-flex-wrapper">
+        <!-- this export=view&id=... should work but appears to be 
+             blocked due to stricter google security. Get the file
+             id from the image link between .../d/<file id>/...
+             Permissions must be set to Anyone with the link!!!
+             img src="https://drive.google.com/uc?export=view&id=1kFpbq-LNYJbsMnKv4dwRYGhQFCWp5Kbz" width="100"
+             height="100" /-->
+        <a href="https://www.leithinis.com" target="_new">
+          <!--img src="https://drive.google.com/thumbnail?id=1kFpbq-LNYJbsMnKv4dwRYGhQFCWp5Kbz&sz=w400" /-->
+          <?!= include('leithinisImgBase64'); ?>
+        </a>    
+        <div class="header-text-column">
+          <h3>Leithinis CCÉ Membership<br>and Class Registration</h3>
+          <p>Registration for the autumn term 2026 is now open.<br/><br/>
+          All classes are on Mondays for 30 minutes in Donabate Portrane Educate Together National School.</p>
+          <p id="saveStatus" style="font-size: 0.75rem; color: #888; text-align: right; height: 10px;"></p>
+        </div>
+      </div>
+      <div class="header-text-column">
+          <p>Please ensure all details are correct before proceeding to payment.<br/><br/>
+          Visit our <a href="https://me.sumup.com/en-ie/dashboard">shop</a> for:
+          <ul>
+              <li>The Hear's Paw Book</li>
+              <li>instrument rental</li>
+              <li>instrument deposit</li>
+              <li>instrument purchase</li>
+              <li>Leithinis hoodies</li>
+          </ul>
+          <a href="mailto:leithinis@comhaltas.net">Help or additional Information</a></p>
+          <br/><br/>
+      </div>
+
+      <div id="mainSection">
+        <label>Family Membership - Primary Contact<sup>*</sup></label>
+        <div class="form-grid">
+          <div>
+            <input type="text" id="parentFirstName1" placeholder="First Name" onchange="onMemberIdChanged()">
+          </div>
+          <div>
+            <input type="text" id="parentLastName1" placeholder="Family Surname" onchange="onMemberIdChanged()">
+          </div>
+        </div>
+
+        <small>
+          <!-- a href="javascript:void(0)" id="togglePrimContactLink" onclick="toggleSection('primContactDetails', 'togglePrimContactLink')">Show less</a -->
+          <button type="button" 
+              class="link-button" 
+              id="togglePrimContactLink" 
+              onclick="toggleSection('primContactDetails', 'togglePrimContactLink')">
+              Show less
+          </button>
+          <p>
+        </small>
+
+        <!-- show if not empty, otherwise hide -->
+        <div id="primContactDetails">
+          <div class="form-grid">
+            <div>
+              <label>Mobile Number<sup>*</sup></label>
+              <input type="text" id="mobile" placeholder="087 123 4567">
+            </div>
+            <div>
+              <label>Eircode<sup>*</sup></label>
+              <input type="text" id="eircode" placeholder="K36 0000" onchange="onMemberIdChanged()">
+            </div>
+          </div>
+          
+          <label>Address<sup>*</sup></label>
+          <input type="text" id="address" placeholder="Street, Town, Eircode">
+
+          <label>Email<sup>*</sup></label>
+          <input type="email" id="email" placeholder="jane@example.com">
+        </div>
+
+        <div class="class-list-container">
+
+          <div class="entry-card">
+            <div>
+              <strong>Family Membership</strong><br>
+              <small style="color: #666;"></small>
+            </div>
+            <div class="entry-price" id="membership-price">20 €</div>
+            <button disabled class="btn-spacer">Remove</button>
+          </div>
+
+          <div id="list"></div>
+
+          <div class="section-header">Student Details</div>
+          
+          <label>Select Instrument/Class (Junior: 130€ / Adult:140€)</label>
+
+          <select id="className"></select>
+
+          <label>Student Name<sup>*</sup></label>
+          <div class="form-grid">
+            <div>
+              <input type="text" id="studentFirstName" placeholder="First Name">
+            </div>
+            <div>
+              <input type="text" id="studentLastName" placeholder="Last Name">
+            </div>
+          </div>
+
+          <div class="checkbox-group">
+            <label class="checkbox-entry">
+              <input type="checkbox" id="otherBranch"> Member of another branch?
+            </label>
+            <label class="checkbox-entry">
+              <input type="checkbox" id="idChild"> Under 18?
+            </label>
+          </div>
+
+          <div id="adultSection">
+            <label>Emergency Contact Name/Spouse/Partner</label>
+            <div class="form-grid">
+              <div>
+                <input type="text" id="emergencyFirstName" placeholder="First Name">
+              </div>
+              <div>
+                <input type="text" id="emergencyLastName" placeholder="Last Name">
+              </div>
+            </div>
+            <label>Emergency Contact Phone/Spouse/Partner</label>
+            <input type="text" id="emergencyPhone" placeholder="087 123 4567">
+          </div>
+
+          <div id="childSection" style="display:none;">
+            <label>Date of Birth<sup>*</sup></label>
+            <input type="text" id="DOB" placeholder="DD/MM/YYYY">
+            
+            <label class="checkbox-entry">
+              <input type="checkbox" id="idMedia"> <a href="https://leithinis.com/policies/" target="_new">Consent to Media Policy</a>&nbsp;(Photographs/Recordings)<sup>*</sup>
+            </label>
+            
+            <label class="checkbox-entry">
+              <input type="checkbox" id="idMedical"> <a href="https://leithinis.com/policies/" target="_new">Medical Assistance Consent</a>
+            </label>
+            
+            <label>Medical Issues / Medication</label>
+            <input type="text" id="medication" placeholder="None">
+          </div>
+
+          <button type="button" class="btn-add" onclick="addClass()">+ Add Student to Registration</button>
+          <p style="text-align:center; font-size: 0.8rem; color: #666; margin-top: 10px;">
+            Total Classes: <span id="classCount">0</span>
+          </p>
+        </div>
+        
+        <button class="btn-submit" id="submitBtn" onclick="goToPayment()">Continue to payment</button>
+      </div>
+    </div>
+
+    <div class="container" id="paymentSection" style="display: none;">
+      <h3>Payment Options</h3>
+      <div class="class-list-container" style="text-align: center; border-style: solid;">
+        <p style="font-size: 1.2rem;">Total Amount Due:</p>
+        <h2 id="finalPriceDisplay" style="color: var(--accent); margin-top: 0;">0 €</h2>
+      </div>
+      <br/>
+      <label>Select Payment Method:</label>
+
+      <div class="checkbox-group" style="flex-direction: column;">
+        <label class="checkbox-entry">
+          <input type="radio" name="paymentType" value="PayPal" onclick="splitPayment()"> 
+          <span>PayPal</span>
+          <!-- Paypal link generation: https://linkmyprompt.com/paypal-payment-link-generator/ -->
+        </label>
+        <label class="checkbox-entry">
+          <input type="radio" name="paymentType" value="SumUp" onclick="splitPayment()">
+          <span>Credit/Debitcard&nbsp;&nbsp;</span><?!= include('paymentsImgSvg'); ?>
+        </label>
+        <label class="checkbox-entry">
+          <input type="radio" name="paymentType" value="IBAN" onclick="splitPayment()"> 
+          <span>Bank Transfer (IBAN)</span>
+        </label>
+        <label class="checkbox-entry">
+          <input type="radio" name="paymentType" value="Cash" onclick="splitPayment()"> 
+          <span>Cash</span>
+        </label>
+      </div>
+      <div class="checkbox-group" id="split-payment" style="flex-direction: column;" style="display: none;">
+        <label class="checkbox-split-entry">
+          <input type="checkbox" id="idPayHalf" onclick="splitPayment()"> 
+          <span>&nbsp;Split payment: pay first part now, second part before 31st October</span>
+        </label>
+      </div>
+
+      <button class="btn-submit" id="finalConfirmBtn" onclick="confirmFinalRegistration()">
+        Go to final payment
+      </button>
+      <button type="button" class="btn-remove" style="width:100%; border:none; margin-top:10px;" onclick="backToForm()">
+        « Back to Edit
+      </button>
+    </div>
+
+    <div class="container" id="paymentCash" style="display: none;">
+      <h3>Pay by Cash</h3>
+      <div class="class-list-container" style="text-align: center; border-style: solid;">
+        <p style="font-size: 1.2rem;">Total Amount Due:</p>
+        <h2 id="finalPrice-paymentCash" style="color: var(--accent); margin-top: 0;">0 €</h2>
+      </div>
+
+      <div class="payment-details-box">
+        <p>Please, pay your fee at the door registration with your first lesson.</p>
+      </div>
+    </div>
+
+    <div class="container" id="paymentIBAN" style="display: none;">
+      <h3>Pay by IBAN Transfer</h3>
+      <div class="class-list-container" style="text-align: center; border-style: solid;">
+        <p style="font-size: 1.2rem;">Total Amount Due:</p>
+        <h2 id="finalPrice-paymentIBAN" style="color: var(--accent); margin-top: 0;">0 €</h2>
+      </div>
+
+      <div class="payment-details-box">
+        <p>Please use the following details for your bank transfer:</p>
+        <table class="bank-details-table">
+          <tr>
+            <td><strong>Account Name:</strong></td>
+            <td><code class="copyable">Leithinis Donabate Portrane</code></td>
+          </tr>
+          <tr>
+            <td><strong>IBAN:</strong></td>
+            <td><code class="copyable">IE65 BLCU 9910 2412 1586 14</code></td>
+          </tr>
+          <tr>
+            <td><strong>BIC:</strong></td>
+            <td><code class="copyable">BLCUIE21XXX</code></td>
+          </tr>
+          <tr>
+            <td><strong>Reference:</strong></td>
+            <td><code class="copyable" id="payment-reference">Reference</code></td>
+          </tr>
+        </table>
+        <p style="font-size: 0.9rem; color: #666; margin-top: 15px;">
+          <em>* Please include the reference in your payment.</em>
+        </p>
+      </div>
+    </div>
+
+    <footer class="gdpr-footnote">
+      <p>
+        We use a cookie to store your classlist temporarily until submitted and your primary contact details 
+        for the next registration. The cookie is stored on your PC and makes us compliant with 
+        <strong>GDPR</strong>.
+      </p>
+    </footer>
+
+    <!-- include JavaScript right before </body> tag.
+         This ensures all HTML elements exist before JS tries to find them -->
+    <?!= include('JavaScript'); ?>
+  </body>
+</html>

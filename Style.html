@@ -1,0 +1,226 @@
+<style>
+  :root {
+      --primary: #2c3e50;
+      --accent: #4CAF50;
+      --blue: #2196F3;
+      --danger: #ff5252;
+      --bg: #f4f7f6;
+      --border: #dcdfe6;
+  }
+
+  body { 
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+      background-color: var(--bg); 
+      padding: 20px; 
+      color: var(--primary);
+  }
+
+  .container { 
+      max-width: 550px; 
+      margin: auto; 
+      padding: 40px; 
+      border-radius: 16px; 
+      background: white; 
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05); 
+  }
+
+  .header-flex-wrapper {
+      display: flex;
+      align-items: top;    /* Vertically align the text against the image */
+      gap: 20px;           /* Adds space between image and text */
+      margin-bottom: 30px; /* Spacing before the rest of the form starts */
+  }
+
+  .header-logo {
+      width: 120px;        /* Adjusted size for a professional look */
+      height: auto;        /* Keeps aspect ratio perfect */
+      border-radius: 8px;
+  }
+
+  .header-text-column {
+      flex: 1;             /* Allows the text to take up remaining space */
+  }
+
+  .header-text-column h3 {
+      text-align: left;    /* Overrides your previous center-aligned style */
+      margin: 0 0 10px 0;  /* Removes top margin, adds small bottom margin */
+      border-bottom: none; /* Optional: cleaner look if side-by-side */
+  }
+
+  .header-text-column p {
+      margin: 0;
+      color: #666;
+      font-size: 0.95rem;
+      line-height: 1.4;
+  }
+
+  .header-text-column ul {
+      margin: 0;
+      color: #666;
+      font-size: 0.95rem;
+      line-height: 1.4;
+  }
+
+  /* Mobile Responsive: Stack them on small screens */
+  @media (max-width: 480px) {
+      .header-flex-wrapper {
+          flex-direction: column;
+          text-align: center;
+      }
+      .header-text-column h3 {
+          text-align: center;
+      }
+  }
+
+  h3 { text-align: center; margin-bottom: 30px; font-weight: 700; color: var(--primary); border-bottom: 2px solid var(--accent); padding-bottom: 10px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+  label { display: block; margin-bottom: 8px; font-size: 0.9rem; font-weight: 600; color: #5a6a7a; }
+
+  input[type="text"], input[type="email"], input[type="number"], select { 
+      width: 100%; margin-bottom: 20px; padding: 12px; border: 1px solid var(--border); 
+      border-radius: 8px; box-sizing: border-box; transition: all 0.3s; font-size: 1rem;
+  }
+
+  input:focus { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1); }
+
+  .input-error {
+      background-color: #fff0f0 !important;
+      border: 2px solid #ff4d4d !important;
+      transition: background-color 0.3s ease;
+  }
+
+  /* --- CUSTOM CHECKBOX DESIGN --- */
+  .checkbox-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+
+  .checkbox-entry { 
+      display: flex; align-items: center; background: #fff; border: 1px solid var(--border);
+      padding: 10px 15px; border-radius: 8px; cursor: pointer; transition: 0.2s; user-select: none; flex: 1; min-width: 120px;
+  }
+
+  .checkbox-entry:has(input:checked) { 
+      background: #e8f5e9; border-color: var(--accent); color: #2e7d32;
+  }
+
+  .checkbox-entry input { width: auto; margin-right: 10px; margin-bottom: 0; cursor: pointer; accent-color: var(--accent); }
+
+  .checkbox-split-entry { 
+      display: flex; align-items: center; background:  #e8f5e9; border: 1px solid var(--border);
+      padding: 10px 15px; border-radius: 8px; cursor: pointer; transition: 0.2s; user-select: none; flex: 1; min-width: 120px;
+  }
+
+  /* --- CLASS LIST CARDS --- */
+  .class-list-container { background: #f8fafc; border: 2px dashed #cbd5e0; padding: 20px; border-radius: 12px; margin-top: 30px; }
+
+  .entry-card { 
+      display: flex; justify-content: space-between; align-items: center; 
+      background: white; padding: 12px 18px; margin-bottom: 10px; 
+      border-radius: 10px; border-left: 5px solid var(--accent); box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  }
+
+  /* --- BUTTONS --- */
+  .btn-add { background: var(--blue); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s; }
+  .btn-add:hover { background: #1976D2; transform: translateY(-1px); }
+
+  .btn-submit { background: var(--accent); color: white; border: none; padding: 18px; border-radius: 10px; cursor: pointer; width: 100%; font-weight: 700; font-size: 1.1rem; margin-top: 20px; box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3); }
+  .btn-submit:hover { background: #43a047; box-shadow: 0 6px 15px rgba(76, 175, 80, 0.4); }
+
+  .btn-remove { background: #fff; color: var(--danger); border: 1px solid var(--danger); padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: 0.2s; }
+  .btn-remove:hover { background: var(--danger); color: white; }
+  .btn-spacer { background: #fff; color: var(--danger); border: 1px solid var(--danger); padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; visibility:hidden}
+
+  .section-header { margin: 20px 0 10px; padding-top: 10px; border-top: 1px solid #eee; font-size: 1.1rem; font-weight: bold; color: var(--primary); }
+  
+  #childSection, #adultSection { animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Update the existing entry-card to ensure proper alignment */
+  .entry-card { 
+      display: flex; 
+      align-items: center; /* Vertically center everything */
+      background: white; 
+      padding: 12px 18px; 
+      margin-bottom: 10px; 
+      border-radius: 10px; 
+      border-left: 5px solid var(--accent); 
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  }
+
+  .entry-details {
+      flex: 1; /* Takes up available space on the left */
+  }
+
+  .entry-price {
+      margin-left: auto; /* Pushes the price to the right */
+      margin-right: 20px; /* Space between price and remove button */
+      font-weight: 700;
+      color: var(--primary);
+      background: #f0f4f8;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      white-space: nowrap; /* Keeps the price on one line */
+  }
+
+  .payment-details-box {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #f9f9f9;
+      border-radius: 8px;
+      border: 1px solid #eee;
+  }
+
+  .bank-details-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+  }
+
+  .bank-details-table td {
+      padding: 10px 5px;
+      border-bottom: 1px solid #eee;
+      vertical-align: top;
+  }
+
+  /* Target the first column (labels) */
+  .bank-details-table td:first-child {
+      width: 140px;
+      color: #555;
+  }
+
+  /* Make the numbers stand out and easy to read */
+  code.copyable {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.1rem;
+      background-color: #f0f0f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 1px;
+  }
+
+  .link-button {
+      background: none;
+      border: none;
+      color: #0000EE;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+      font-family: inherit;
+      font-size: inherit;
+  }
+
+  .gdpr-footnote {
+      margin-top: 40px;
+      padding: 20px;
+      border-top: 1px solid #eee;
+      font-size: 0.75rem; /* Small, readable size */
+      color: #777;        /* Greyish colour */
+      line-height: 1.4;
+      text-align: center;
+  }
+  
+  .gdpr-footnote strong {
+      color: #555; /* Slightly darker for the important bit */
+  }
+</style>

@@ -1,0 +1,106 @@
+This README is not used in the development.
+
+IMPORTANT Things to Know 
+========================
+
+Whereever a file from Google Drive is used (Logo, email attachments) you need to
+permit access to these files in the Google Drive folder. The IDs that are used in 
+the Script files can be retrieved by copying the link of a file and taking the 
+part between .../d/<this part is the ID>/view?... (view can be edit, download, 
+thumbnail etc.).
+
+To make email sending work, you must also give permission by running the code 
+manually the first time in the development environment:
+
+1. Go to the Google Apps Script editor.
+
+2. Run the sendConfirmationEmail function manually once by selecting it 
+   in the toolbar and clicking Run.
+
+3. A popup will appear asking for permissions to "Send email as you" and 
+   "See and download files from Drive." Accept them.
+
+4. Crucially: You must then Redeploy the Web App (New Deployment) to ensure 
+   the live version has these new authorized scopes.
+
+Components
+==========
+
+- Code.gs - google script (javascript) server code; 
+  reads and writes from google drive (e.g. google docs and logos/images)
+- Index.html - the main page which is served when the code is deployed 
+- Style.html - CSS styles extracted into a separate file the "google script way" 
+  to keep the code structured; normal javascript would use <link ...> commands
+  which do not work in google served HTML; the link commands are replaced by
+  <?!= include('...'); ?> where the filename must be without .html suffix 
+- JavaScript.html - javascript client code extracted into a separate file to keep
+  the code structured - see Style.html
+- base64img.html - backup of the base64 encoded inclusion of the Leithinis logo;
+  this is now replaced by an <img src=...> statement that reads from google drive;
+  to read images from google drive you must use the thumbnail access 
+  https://drive.google.com/thumbnail contrary to many other statements found 
+  (view, download, ...)
+- README.html - this information file
+
+Glueing the Pieces Together 
+===========================
+
+Index.html 
+    --> pulls in Style.html using a Google specific command <?!=...?> at the
+        the very beginning in the <head> section.
+    --> pulls in JavaScript.html at the very end of the <body> section 
+        right before </body>
+
+JavaScript.html
+    --> all functions are hocked to events like onclick or they are called by
+        other functions
+    --> google.script.run.withSuccessHandler(clientFunction).withFailureHandler(...).foo(...)
+        runs Server code foo(...) in Code.gs asynchronously; the returned object is handed 
+        into clientFunction as parameter 
+
+Code.gs 
+    --> SPREADSHEET_ID 
+        - hooks up the spreadsheet for read and write
+        - change this to use a different spreadsheet (e.g. for the new term)
+        - the id is the part between /d/ and /edit?... in the Google docs 
+          URL of the spreadsheet, e.g. 
+          https://docs.google.com/spreadsheets/d/138tAk5pET_AR0ExR774Ko0YPi_-jfFgrEg8NLqBQy0Q/edit?gid=1825280087#gid=1825280087
+    --> doGet 
+        - mandatory function to make app work
+        - template creation HtmlService.createTemplateFromFile(...) 
+          must be used together with subsequent .evaluate() command to make
+          <?!= include(...) ?> includes work 
+        - this template and <?!= include(...) functionality needs the include(...)
+          function in Code.gs
+    --> include - used by doGet and the Google include mechanism (see doGet)
+    --> getClassList 
+        - reads the classname, time and teacher out of the sheet with name
+          Classlist
+        - returns an array of classname, time and teacher
+        - the name of the sheet MUST be Classlist 
+        - the first column MUST be the classname 
+        - the second column MUST contain the time
+        - the third column MUST contain the teacher's name
+        - the first row MUST not contain information (it's the header and is ignored)
+    --> getPaymentLinks
+        - reads the amount and paymentlinks out of the sheet with name
+          Paymentlinks
+        - returns an array of amount and up to 3 links
+        - the name of the sheet MUST be Paymentlinks 
+        - the first column MUST be the amount 
+        - the second column MUST contain the Sumup link
+        - the third column MUST contain the Paypal link
+        - the fourth column MUST contain the Revolute link
+        - the first row MUST not contain information (it's the header and is ignored)
+    --> getMemberships
+        - reads the memberships of the sheet with name
+          Memberships, trimmed, concatenated without space and lowercase
+        - returns an array of memberships by key first and lastname
+        - the name of the sheet MUST be Memberships 
+        - the columns MUST not be changed in the order, nor added nor removed 
+         - the first row MUST not contain information (it's the header and is ignored)
+    --> processData - writes parentData (Memberships) and student data 
+        (Class Registration) to the spreadsheet
+
+Data Flow and Process 
+=====================
